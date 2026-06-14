@@ -2,17 +2,19 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 
-from app.models.domain import Booking, Court, Member, TimeSlot
+from app.models.domain import Booking, Coach, Court, Member, TimeSlot
 
 
 class InMemoryStore:
     def __init__(self) -> None:
         self.courts: dict[int, Court] = {}
         self.members: dict[int, Member] = {}
+        self.coaches: dict[int, Coach] = {}
         self.time_slots: dict[int, TimeSlot] = {}
         self.bookings: dict[int, Booking] = {}
         self._next_slot_id = 1
         self._next_booking_id = 1
+        self._next_coach_id = 1
         self._seed()
 
     def next_booking_id(self) -> int:
@@ -24,6 +26,11 @@ class InMemoryStore:
         slot_id = self._next_slot_id
         self._next_slot_id += 1
         return slot_id
+
+    def next_coach_id(self) -> int:
+        coach_id = self._next_coach_id
+        self._next_coach_id += 1
+        return coach_id
 
     def _seed(self) -> None:
         self.courts = {
@@ -37,6 +44,11 @@ class InMemoryStore:
             2: Member(id=2, name="李明", level="银卡", discount_rate=0.9, phone="13800000001"),
             3: Member(id=3, name="王悦", level="金卡", discount_rate=0.8, phone="13800000002"),
             4: Member(id=4, name="陈教练", level="教练", discount_rate=0.7, phone="13800000003"),
+        }
+        self.coaches = {
+            1: Coach(id=1, name="张教练", level="初级教练", hourly_rate=100.0, phone="13900000001"),
+            2: Coach(id=2, name="李教练", level="中级教练", hourly_rate=150.0, phone="13900000002"),
+            3: Coach(id=3, name="王教练", level="高级教练", hourly_rate=200.0, phone="13900000003"),
         }
 
         hours = ["08:00-10:00", "10:00-12:00", "14:00-16:00", "16:00-18:00", "19:00-21:00"]

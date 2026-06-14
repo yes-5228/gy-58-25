@@ -10,22 +10,26 @@ import { todayISO } from '../utils/date.js'
 export function Dashboard() {
   const [courts, setCourts] = useState([])
   const [members, setMembers] = useState([])
+  const [coaches, setCoaches] = useState([])
   const [slots, setSlots] = useState([])
   const [bookings, setBookings] = useState([])
   const [selectedDate, setSelectedDate] = useState(todayISO())
   const [selectedSlot, setSelectedSlot] = useState(null)
   const [contactName, setContactName] = useState('')
   const [memberId, setMemberId] = useState('1')
+  const [coachId, setCoachId] = useState('')
   const [message, setMessage] = useState('')
 
   async function loadBaseData() {
-    const [courtData, memberData, bookingData] = await Promise.all([
+    const [courtData, memberData, coachData, bookingData] = await Promise.all([
       api.getCourts(),
       api.getMembers(),
+      api.getCoaches(),
       api.getBookings(),
     ])
     setCourts(courtData)
     setMembers(memberData)
+    setCoaches(coachData)
     setBookings(bookingData)
   }
 
@@ -65,13 +69,18 @@ export function Dashboard() {
     event.preventDefault()
     if (!selectedSlot) return
     try {
-      await api.createBooking({
+      const payload = {
         slot_id: selectedSlot.id,
         member_id: Number(memberId),
         contact_name: contactName.trim(),
-      })
+      }
+      if (coachId) {
+        payload.coach_id = Number(coachId)
+      }
+      await api.createBooking(payload)
       setMessage('预约已提交，订单待结算')
       setContactName('')
+      setCoachId('')
       await refresh()
     } catch (error) {
       setMessage(error.message)
@@ -114,11 +123,14 @@ export function Dashboard() {
         <div className="side-stack">
           <BookingForm
             members={members}
+            coaches={coaches}
             selectedSlot={selectedSlot}
             contactName={contactName}
             memberId={memberId}
+            coachId={coachId}
             onContactName={setContactName}
             onMemberId={setMemberId}
+            onCoachId={setCoachId}
             onSubmit={handleCreateBooking}
           />
           <BookingList

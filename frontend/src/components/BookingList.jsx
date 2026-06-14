@@ -18,8 +18,17 @@ export function BookingList({ bookings, courtsById, onSettle, onCancel }) {
                 <span>
                   {courtsById[booking.court_id]?.name || '未知场地'} · {booking.member_name}
                 </span>
+                {booking.coach_name && (
+                  <span className="coach-info">
+                    陪练教练：{booking.coach_name}
+                  </span>
+                )}
               </div>
               <div className="amount-block">
+                <span>场地费 ¥{booking.court_fee.toFixed(2)}</span>
+                {booking.coach_fee > 0 && (
+                  <span>教练费 ¥{booking.coach_fee.toFixed(2)}</span>
+                )}
                 <span>原价 ¥{booking.original_amount.toFixed(2)}</span>
                 <strong>实付 ¥{booking.payable_amount.toFixed(2)}</strong>
               </div>

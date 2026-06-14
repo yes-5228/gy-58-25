@@ -25,6 +25,14 @@ class TimeSlot(BaseModel):
     status: str = "available"
 
 
+class Coach(BaseModel):
+    id: int
+    name: str
+    level: str
+    hourly_rate: float
+    phone: str = ""
+
+
 class Booking(BaseModel):
     id: int
     slot_id: int
@@ -32,6 +40,10 @@ class Booking(BaseModel):
     member_id: int
     member_name: str
     contact_name: str
+    court_fee: float
+    coach_id: int | None = None
+    coach_name: str | None = None
+    coach_fee: float = 0.0
     original_amount: float
     discount_rate: float
     payable_amount: float

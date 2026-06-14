@@ -20,6 +20,7 @@ async function request(path, options = {}) {
 export const api = {
   getCourts: () => request('/courts'),
   getMembers: () => request('/members'),
+  getCoaches: () => request('/coaches'),
   getTimeSlots: (date) => request(`/time-slots${date ? `?date=${date}` : ''}`),
   updateTimeSlot: (slotId, payload) =>
     request(`/time-slots/${slotId}`, {

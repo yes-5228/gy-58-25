@@ -23,7 +23,13 @@ def create_booking(payload: BookingCreate) -> Booking:
     if not member:
         raise HTTPException(status_code=404, detail="会员不存在")
 
-    original, discount, payable = calculate_payable(slot, member)
+    coach = None
+    if payload.coach_id is not None:
+        coach = store.coaches.get(payload.coach_id)
+        if not coach:
+            raise HTTPException(status_code=404, detail="教练不存在")
+
+    court_fee, coach_fee, original, discount, payable = calculate_payable(slot, member, coach)
     booking_id = store.next_booking_id()
     booking = Booking(
         id=booking_id,
@@ -32,6 +38,10 @@ def create_booking(payload: BookingCreate) -> Booking:
         member_id=member.id,
         member_name=member.name,
         contact_name=payload.contact_name,
+        court_fee=court_fee,
+        coach_id=coach.id if coach else None,
+        coach_name=coach.name if coach else None,
+        coach_fee=coach_fee,
         original_amount=original,
         discount_rate=discount,
         payable_amount=payable,
